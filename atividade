@@ -1,0 +1,128 @@
+import React, { useState } from 'react';
+import { FaWeight, FaRulerVertical, FaGlobe, FaCalculator } from 'react-icons/fa';
+
+function App() {
+  const [metric, setMetric] = useState(true); // true for Metric, false for Imperial
+  const [language, setLanguage] = useState('ENG'); // 'ENG' or 'PT-BR'
+  const [weight, setWeight] = useState('');
+  const [height, setHeight] = useState('');
+  const [bmi, setBmi] = useState(null);
+  const [category, setCategory] = useState('');
+
+  const calculateBMI = () => {
+    if (!weight || !height) return;
+
+    let bmiValue;
+    if (metric) {
+      // Metric: weight in kg, height in cm
+      const heightInMeters = height / 100;
+      bmiValue = weight / (heightInMeters * heightInMeters);
+    } else {
+      // Imperial: weight in lbs, height in inches
+      bmiValue = (weight * 703) / (height * height);
+    }
+
+    setBmi(bmiValue.toFixed(2));
+
+    // Determine category
+    let cat;
+    if (bmiValue < 18.5) cat = language === 'ENG' ? 'Underweight' : 'Abaixo do peso';
+    else if (bmiValue < 25) cat = language === 'ENG' ? 'Normal weight' : 'Peso normal';
+    else if (bmiValue < 30) cat = language === 'ENG' ? 'Overweight' : 'Sobrepeso';
+    else cat = language === 'ENG' ? 'Obese' : 'Obeso';
+    setCategory(cat);
+  };
+
+  const reset = () => {
+    setWeight('');
+    setHeight('');
+    setBmi(null);
+    setCategory('');
+  };
+
+  const toggleMetric = () => setMetric(!metric);
+  const toggleLanguage = () => setLanguage(language === 'ENG' ? 'PT-BR' : 'ENG');
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+        {/* Header with toggles */}
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold text-gray-800">
+            {language === 'ENG' ? 'BMI Calculator' : 'Calculadora de IMC'}
+          </h1>
+          <div className="flex space-x-2">
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 transition"
+            >
+              <FaGlobe className="mr-1" />
+              {language}
+            </button>
+            <button
+              onClick={toggleMetric}
+              className="flex items-center px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 transition"
+            >
+              {metric ? 'Metric' : 'Imperial'}
+            </button>
+          </div>
+        </div>
+
+        {/* Inputs */}
+        <div className="space-y-4">
+          <div className="flex items-center">
+            <FaWeight className="text-gray-500 mr-2" />
+            <input
+              type="number"
+              placeholder={language === 'ENG' ? `Weight (${metric ? 'kg' : 'lbs'})` : `Peso (${metric ? 'kg' : 'lbs'})`}
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              className="flex-1 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div className="flex items-center">
+            <FaRulerVertical className="text-gray-500 mr-2" />
+            <input
+              type="number"
+              placeholder={language === 'ENG' ? `Height (${metric ? 'cm' : 'inches'})` : `Altura (${metric ? 'cm' : 'polegadas'})`}
+              value={height}
+              onChange={(e) => setHeight(e.target.value)}
+              className="flex-1 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex space-x-2 mt-6">
+          <button
+            onClick={calculateBMI}
+            className="flex-1 flex items-center justify-center bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+          >
+            <FaCalculator className="mr-2" />
+            {language === 'ENG' ? 'Calculate' : 'Calcular'}
+          </button>
+          <button
+            onClick={reset}
+            className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition"
+          >
+            {language === 'ENG' ? 'Reset' : 'Resetar'}
+          </button>
+        </div>
+
+        {/* Result - Conditional Rendering */}
+        {bmi && (
+          <div className="mt-6 p-4 bg-green-100 rounded">
+            <p className="text-lg font-semibold text-gray-800">
+              {language === 'ENG' ? 'Your BMI:' : 'Seu IMC:'} {bmi}
+            </p>
+            <p className="text-md text-gray-600">
+              {language === 'ENG' ? 'Category:' : 'Categoria:'} {category}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;
